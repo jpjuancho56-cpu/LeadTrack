@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from "react";
 import {
   CalendarCheck,
   ExternalLink,
@@ -7,8 +7,8 @@ import {
   MessageCircle,
   Trash2,
   X,
-} from 'lucide-react';
-import { validateDraft } from '../lib/prospectsService';
+} from "lucide-react";
+import { validateDraft } from "../lib/prospectsService";
 import {
   addDaysIso,
   buildChannelHref,
@@ -24,8 +24,8 @@ import {
   type ProspectChannel,
   type ProspectDraft,
   type ProspectStatus,
-} from '../types/prospect';
-import styles from './ProspectDrawer.module.css';
+} from "../types/prospect";
+import styles from "./ProspectDrawer.module.css";
 
 interface ProspectDrawerProps {
   open: boolean;
@@ -69,26 +69,33 @@ export function ProspectDrawer({
         notes: prospect.notes,
       });
     } else {
-      setDraft(getEmptyDraft('WhatsApp'));
+      setDraft(getEmptyDraft("WhatsApp"));
     }
   }, [open, prospect]);
 
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === "Escape") onClose();
     };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
   }, [open, onClose]);
 
   if (!open) return null;
 
   const channelHref = buildChannelHref(draft.channel, draft.channelHandle);
-  const demoSafeHref = draft.demoUrl.trim() ? normalizeSafeUrl(draft.demoUrl) : '';
-  const currentWebSafeHref = draft.currentWebUrl.trim() ? normalizeSafeUrl(draft.currentWebUrl) : '';
+  const demoSafeHref = draft.demoUrl.trim()
+    ? normalizeSafeUrl(draft.demoUrl)
+    : "";
+  const currentWebSafeHref = draft.currentWebUrl.trim()
+    ? normalizeSafeUrl(draft.currentWebUrl)
+    : "";
 
-  const handleField = <K extends keyof ProspectDraft>(key: K, value: ProspectDraft[K]) => {
+  const handleField = <K extends keyof ProspectDraft>(
+    key: K,
+    value: ProspectDraft[K],
+  ) => {
     setDraft((prev) => ({ ...prev, [key]: value }));
     if (error) setError(null);
   };
@@ -99,8 +106,8 @@ export function ProspectDrawer({
       ...prev,
       lastContactAt: today,
       nextFollowUpAt:
-        prev.status === 'Cliente' || prev.status === 'No interesado'
-          ? ''
+        prev.status === "Cliente" || prev.status === "No interesado"
+          ? ""
           : addDaysIso(today, 3),
     }));
   };
@@ -118,7 +125,9 @@ export function ProspectDrawer({
       await onSave(draft, prospect?.id);
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'No se pudo guardar el prospecto.');
+      setError(
+        err instanceof Error ? err.message : "No se pudo guardar el prospecto.",
+      );
     } finally {
       setSaving(false);
     }
@@ -131,17 +140,21 @@ export function ProspectDrawer({
       await onDelete(prospect.id);
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'No se pudo eliminar el prospecto.');
+      setError(
+        err instanceof Error
+          ? err.message
+          : "No se pudo eliminar el prospecto.",
+      );
       setSaving(false);
     }
   };
 
   const handlePlaceholder =
-    draft.channel === 'WhatsApp'
-      ? '59899123456'
-      : draft.channel === 'Instagram'
-        ? '@usuario'
-        : 'contacto@negocio.com';
+    draft.channel === "WhatsApp"
+      ? "59899123456"
+      : draft.channel === "Instagram"
+        ? "@usuario"
+        : "contacto@negocio.com";
 
   const statusMeta = STATUS_META[draft.status];
 
@@ -159,10 +172,14 @@ export function ProspectDrawer({
         <div className={styles.header}>
           <div className={styles.titleGroup}>
             <h2 id="drawer-title" className={styles.title}>
-              {prospect ? draft.businessName || 'Editar prospecto' : 'Nuevo prospecto'}
+              {prospect
+                ? draft.businessName || "Editar prospecto"
+                : "Nuevo prospecto"}
             </h2>
             <span className={styles.subtitle}>
-              {prospect ? statusMeta.description : 'Completá los datos clave para hacer seguimiento'}
+              {prospect
+                ? statusMeta.description
+                : "Completá los datos clave para hacer seguimiento"}
             </span>
           </div>
           <button
@@ -181,13 +198,17 @@ export function ProspectDrawer({
               {channelHref && (
                 <a
                   href={channelHref}
-                  target={draft.channel === 'Email' ? undefined : '_blank'}
-                  rel={draft.channel === 'Email' ? undefined : 'noopener noreferrer'}
+                  target={draft.channel === "Email" ? undefined : "_blank"}
+                  rel={
+                    draft.channel === "Email"
+                      ? undefined
+                      : "noopener noreferrer"
+                  }
                   className={styles.quickBtn}
                 >
-                  {draft.channel === 'WhatsApp' && <MessageCircle size={13} />}
-                  {draft.channel === 'Instagram' && <Instagram size={13} />}
-                  {draft.channel === 'Email' && <Mail size={13} />}
+                  {draft.channel === "WhatsApp" && <MessageCircle size={13} />}
+                  {draft.channel === "Instagram" && <Instagram size={13} />}
+                  {draft.channel === "Email" && <Mail size={13} />}
                   Abrir {draft.channel}
                 </a>
               )}
@@ -202,17 +223,18 @@ export function ProspectDrawer({
                   Abrir demo
                 </a>
               )}
-              {currentWebSafeHref && /^https?:\/\//i.test(currentWebSafeHref) && (
-                <a
-                  href={currentWebSafeHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={styles.quickBtn}
-                >
-                  <ExternalLink size={12} />
-                  Web actual
-                </a>
-              )}
+              {currentWebSafeHref &&
+                /^https?:\/\//i.test(currentWebSafeHref) && (
+                  <a
+                    href={currentWebSafeHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={styles.quickBtn}
+                  >
+                    <ExternalLink size={12} />
+                    Web actual
+                  </a>
+                )}
               <button
                 type="button"
                 className={styles.quickBtn}
@@ -242,7 +264,7 @@ export function ProspectDrawer({
               value={draft.businessName}
               maxLength={PROSPECT_LIMITS.businessName}
               placeholder="Ej. Complejo Las Palmeras"
-              onChange={(e) => handleField('businessName', e.target.value)}
+              onChange={(e) => handleField("businessName", e.target.value)}
               required
               autoFocus={!prospect}
             />
@@ -257,7 +279,9 @@ export function ProspectDrawer({
                 id="p-status"
                 className={styles.select}
                 value={draft.status}
-                onChange={(e) => handleField('status', e.target.value as ProspectStatus)}
+                onChange={(e) =>
+                  handleField("status", e.target.value as ProspectStatus)
+                }
                 style={{ color: statusMeta.color }}
               >
                 {STATUSES.map((st) => (
@@ -278,16 +302,19 @@ export function ProspectDrawer({
                 min={0}
                 step={10}
                 className={styles.input}
-                value={draft.estimatedValue === 0 ? '' : draft.estimatedValue}
+                value={draft.estimatedValue === 0 ? "" : draft.estimatedValue}
                 placeholder="Ej. 500"
                 onChange={(e) =>
-                  handleField('estimatedValue', e.target.value === '' ? 0 : Number(e.target.value))
+                  handleField(
+                    "estimatedValue",
+                    e.target.value === "" ? 0 : Number(e.target.value),
+                  )
                 }
               />
             </div>
           </div>
 
-          {draft.status === 'No interesado' && (
+          {draft.status === "No interesado" && (
             <div className={styles.field}>
               <label htmlFor="p-lost" className={styles.label}>
                 Motivo de descarte
@@ -297,7 +324,7 @@ export function ProspectDrawer({
                 id="p-lost"
                 className={styles.select}
                 value={draft.lostReason}
-                onChange={(e) => handleField('lostReason', e.target.value)}
+                onChange={(e) => handleField("lostReason", e.target.value)}
               >
                 <option value="">Seleccionar motivo...</option>
                 {LOST_REASONS.map((reason) => (
@@ -318,7 +345,9 @@ export function ProspectDrawer({
                 id="p-channel"
                 className={styles.select}
                 value={draft.channel}
-                onChange={(e) => handleField('channel', e.target.value as ProspectChannel)}
+                onChange={(e) =>
+                  handleField("channel", e.target.value as ProspectChannel)
+                }
               >
                 {CHANNELS.map((ch) => (
                   <option key={ch} value={ch}>
@@ -339,7 +368,7 @@ export function ProspectDrawer({
                 value={draft.channelHandle}
                 maxLength={PROSPECT_LIMITS.channelHandle}
                 placeholder={handlePlaceholder}
-                onChange={(e) => handleField('channelHandle', e.target.value)}
+                onChange={(e) => handleField("channelHandle", e.target.value)}
               />
             </div>
           </div>
@@ -356,7 +385,7 @@ export function ProspectDrawer({
                 value={draft.contactName}
                 maxLength={PROSPECT_LIMITS.contactName}
                 placeholder="Ej. Martín Silva"
-                onChange={(e) => handleField('contactName', e.target.value)}
+                onChange={(e) => handleField("contactName", e.target.value)}
               />
             </div>
 
@@ -371,7 +400,7 @@ export function ProspectDrawer({
                 value={draft.location}
                 maxLength={PROSPECT_LIMITS.location}
                 placeholder="Ej. Punta del Diablo"
-                onChange={(e) => handleField('location', e.target.value)}
+                onChange={(e) => handleField("location", e.target.value)}
               />
             </div>
           </div>
@@ -387,7 +416,7 @@ export function ProspectDrawer({
               value={draft.demoUrl}
               maxLength={PROSPECT_LIMITS.demoUrl}
               placeholder="https://mi-demo.vercel.app"
-              onChange={(e) => handleField('demoUrl', e.target.value)}
+              onChange={(e) => handleField("demoUrl", e.target.value)}
             />
           </div>
 
@@ -402,7 +431,7 @@ export function ProspectDrawer({
               value={draft.currentWebUrl}
               maxLength={PROSPECT_LIMITS.currentWebUrl}
               placeholder="https://negocio.com.uy"
-              onChange={(e) => handleField('currentWebUrl', e.target.value)}
+              onChange={(e) => handleField("currentWebUrl", e.target.value)}
             />
           </div>
 
@@ -416,7 +445,7 @@ export function ProspectDrawer({
                 type="date"
                 className={styles.input}
                 value={draft.lastContactAt}
-                onChange={(e) => handleField('lastContactAt', e.target.value)}
+                onChange={(e) => handleField("lastContactAt", e.target.value)}
               />
             </div>
 
@@ -429,12 +458,12 @@ export function ProspectDrawer({
                 type="date"
                 className={styles.input}
                 value={draft.nextFollowUpAt}
-                onChange={(e) => handleField('nextFollowUpAt', e.target.value)}
+                onChange={(e) => handleField("nextFollowUpAt", e.target.value)}
               />
             </div>
           </div>
 
-          {draft.status === 'Cliente' && (
+          {draft.status === "Cliente" && (
             <div className={styles.field}>
               <label htmlFor="p-closed" className={styles.label}>
                 Fecha de cierre
@@ -444,7 +473,7 @@ export function ProspectDrawer({
                 type="date"
                 className={styles.input}
                 value={draft.closedAt}
-                onChange={(e) => handleField('closedAt', e.target.value)}
+                onChange={(e) => handleField("closedAt", e.target.value)}
               />
             </div>
           )}
@@ -462,7 +491,7 @@ export function ProspectDrawer({
               value={draft.notes}
               maxLength={PROSPECT_LIMITS.notes}
               placeholder="Qué respondió, qué le interesa, objeciones o próximos pasos..."
-              onChange={(e) => handleField('notes', e.target.value)}
+              onChange={(e) => handleField("notes", e.target.value)}
             />
           </div>
         </div>
@@ -503,11 +532,20 @@ export function ProspectDrawer({
           </div>
 
           <div className={styles.footerRight}>
-            <button type="button" className={styles.cancelBtn} onClick={onClose} disabled={saving}>
+            <button
+              type="button"
+              className={styles.cancelBtn}
+              onClick={onClose}
+              disabled={saving}
+            >
               Cancelar
             </button>
             <button type="submit" className={styles.saveBtn} disabled={saving}>
-              {saving ? 'Guardando...' : prospect ? 'Guardar cambios' : 'Crear prospecto'}
+              {saving
+                ? "Guardando..."
+                : prospect
+                  ? "Guardar cambios"
+                  : "Crear prospecto"}
             </button>
           </div>
         </div>
