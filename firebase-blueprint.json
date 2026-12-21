@@ -18,6 +18,21 @@
           "maxLength": 120,
           "description": "Nombre del negocio o emprendimiento."
         },
+        "industry": {
+          "type": "string",
+          "enum": [
+            "Turismo",
+            "Mascotas",
+            "Construcción",
+            "Gastronomía",
+            "Bienes Raises",
+            "Comercio",
+            "Otros"
+          ],
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Industria o sector"
+        },
         "contactName": {
           "type": "string",
           "maxLength": 100,

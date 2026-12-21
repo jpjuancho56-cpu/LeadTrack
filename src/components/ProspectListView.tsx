@@ -129,8 +129,8 @@ export function ProspectListView({
                 >
                   <div className={styles.titleRow}>
                     <span className={styles.name}>{prospect.businessName}</span>
-                    {valueText && (
-                      <span className={styles.value}>{valueText}</span>
+                    {prospect.industry && (
+                      <span className={styles.value}>{prospect.industry}</span>
                     )}
                   </div>
 

@@ -17,8 +17,10 @@ import {
   addDaysIso,
   CHANNELS,
   DATE_PATTERN,
+  INDUSTRY,
   normalizeSafeUrl,
   PROSPECT_LIMITS,
+  ProspectIndustry,
   STATUSES,
   todayIso,
   URL_PATTERN,
@@ -93,6 +95,9 @@ function buildSanitizedFields(draft: ProspectDraft) {
   const channel: ProspectChannel = CHANNELS.includes(draft.channel)
     ? draft.channel
     : "WhatsApp";
+  const industry: ProspectIndustry = INDUSTRY.includes(draft.industry)
+    ? draft.industry
+    : "Otros";
   const estimatedValue = Number.isFinite(draft.estimatedValue)
     ? Math.max(
         0,
@@ -112,6 +117,7 @@ function buildSanitizedFields(draft: ProspectDraft) {
 
   return {
     businessName: clip(draft.businessName, PROSPECT_LIMITS.businessName),
+    industry,
     contactName: clip(draft.contactName, PROSPECT_LIMITS.contactName),
     location: clip(draft.location, PROSPECT_LIMITS.location),
     channel,
@@ -140,6 +146,9 @@ function mapDocToProspect(id: string, data: Record<string, unknown>): Prospect {
     ownerId: typeof data.ownerId === "string" ? data.ownerId : "",
     businessName:
       typeof data.businessName === "string" ? data.businessName : "Sin nombre",
+    industry: INDUSTRY.includes(data.industry as ProspectIndustry)
+      ? (data.industry as ProspectIndustry)
+      : "Otros",
     contactName: typeof data.contactName === "string" ? data.contactName : "",
     location: typeof data.location === "string" ? data.location : "",
     channel: CHANNELS.includes(data.channel as ProspectChannel)
@@ -318,6 +327,7 @@ export async function seedSampleProspects(): Promise<void> {
   const samples: ProspectDraft[] = [
     {
       businessName: "Complejo Las Palmeras",
+      industry: "Comercio",
       contactName: "Martín Silva",
       location: "Punta del Diablo",
       channel: "WhatsApp",
@@ -335,6 +345,7 @@ export async function seedSampleProspects(): Promise<void> {
     },
     {
       businessName: "Cabañas Cero Stress",
+      industry: "Mascotas",
       contactName: "Laura Méndez",
       location: "La Paloma",
       channel: "WhatsApp",
@@ -352,6 +363,7 @@ export async function seedSampleProspects(): Promise<void> {
     },
     {
       businessName: "Posada del Faro",
+      industry: "Gastronomía",
       contactName: "Diego Acosta",
       location: "Cabo Polonio",
       channel: "Instagram",
@@ -369,6 +381,7 @@ export async function seedSampleProspects(): Promise<void> {
     },
     {
       businessName: "Estancia La Aguada",
+      industry: "Turismo",
       contactName: "Carolina Pérez",
       location: "Colonia del Sacramento",
       channel: "Email",
@@ -386,6 +399,7 @@ export async function seedSampleProspects(): Promise<void> {
     },
     {
       businessName: "Bungalows Brisa Marina",
+      industry: "Turismo",
       contactName: "Federico Gómez",
       location: "Piriápolis",
       channel: "WhatsApp",
@@ -403,6 +417,7 @@ export async function seedSampleProspects(): Promise<void> {
     },
     {
       businessName: "Apart Sol & Arena",
+      industry: "Turismo",
       contactName: "Valentina Ruiz",
       location: "Atlántida",
       channel: "Instagram",
@@ -420,6 +435,7 @@ export async function seedSampleProspects(): Promise<void> {
     },
     {
       businessName: "Hostel La Barra Verde",
+      industry: "Turismo",
       contactName: "Nicolás Torres",
       location: "Valizas",
       channel: "Instagram",

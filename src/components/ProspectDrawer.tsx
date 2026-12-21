@@ -14,9 +14,11 @@ import {
   buildChannelHref,
   CHANNELS,
   getEmptyDraft,
+  INDUSTRY,
   LOST_REASONS,
   normalizeSafeUrl,
   PROSPECT_LIMITS,
+  ProspectIndustry,
   STATUS_META,
   STATUSES,
   todayIso,
@@ -54,6 +56,7 @@ export function ProspectDrawer({
     if (prospect) {
       setDraft({
         businessName: prospect.businessName,
+        industry: prospect.industry,
         contactName: prospect.contactName,
         location: prospect.location,
         channel: prospect.channel,
@@ -96,6 +99,7 @@ export function ProspectDrawer({
     key: K,
     value: ProspectDraft[K],
   ) => {
+    console.log(key, value);
     setDraft((prev) => ({ ...prev, [key]: value }));
     if (error) setError(null);
   };
@@ -293,24 +297,23 @@ export function ProspectDrawer({
             </div>
 
             <div className={styles.field}>
-              <label htmlFor="p-value" className={styles.label}>
-                Valor estimado (USD)
+              <label htmlFor="p-industry" className={styles.label}>
+                Industria o Sector
               </label>
-              <input
-                id="p-value"
-                type="number"
-                min={0}
-                step={10}
-                className={styles.input}
-                value={draft.estimatedValue === 0 ? "" : draft.estimatedValue}
-                placeholder="Ej. 500"
+              <select
+                id="p-industry"
+                className={styles.select}
+                value={draft.industry}
                 onChange={(e) =>
-                  handleField(
-                    "estimatedValue",
-                    e.target.value === "" ? 0 : Number(e.target.value),
-                  )
+                  handleField("industry", e.target.value as ProspectIndustry)
                 }
-              />
+              >
+                {INDUSTRY.map((ch) => (
+                  <option key={ch} value={ch}>
+                    {ch}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
 
