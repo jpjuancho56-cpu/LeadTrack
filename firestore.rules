@@ -33,8 +33,20 @@ service cloud.firestore {
     function isValidChannel(val) {
       return val in ['WhatsApp', 'Instagram', 'Email'];
     }
+    
+    function isValidIndustry(val) {
+      return val in [
+        "Turismo",
+        "Mascotas",
+        "Construcción",
+        "Gastronomía",
+        "Bienes Raises",
+        "Comercio",
+        "Otros",
+      ];
+    }
 
-    function isValidStatus(val) {
+  function isValidStatus(val) {
       return val in [
         'Por contactar',
         'Contactado',
@@ -55,6 +67,7 @@ service cloud.firestore {
       let allowedKeys = [
         'ownerId',
         'businessName',
+        'industry',
         'contactName',
         'location',
         'channel',
@@ -90,6 +103,7 @@ service cloud.firestore {
         data.businessName is string &&
         data.businessName.size() >= 1 &&
         data.businessName.size() <= 120 &&
+        (!('industry' in data) || (data.industry is string && isValidIndustry(data.industry))) &&
         (!('contactName' in data) || (data.contactName is string && data.contactName.size() <= 100)) &&
         (!('location' in data) || (data.location is string && data.location.size() <= 100)) &&
         data.channel is string &&
@@ -137,6 +151,7 @@ service cloud.firestore {
           incoming().diff(existing()).affectedKeys().hasOnly(['lastContactAt', 'nextFollowUpAt', 'notes', 'updatedAt']) ||
           incoming().diff(existing()).affectedKeys().hasOnly([
             'businessName',
+            'industry',
             'contactName',
             'location',
             'channel',
