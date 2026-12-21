@@ -1,0 +1,6 @@
+{
+  "name": "Sistema de Prospección",
+  "description": "Planilla y tablero Kanban de prospección comercial con métricas de embudo, recordatorios de seguimiento y acceso directo por WhatsApp, Instagram y Email.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

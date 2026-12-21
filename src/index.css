@@ -1,0 +1,102 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #07090b;
+  --bg-surface: #0d1115;
+  --bg-surface-hover: #12181e;
+  --bg-input: #0a0e12;
+  --bg-elevated: #141b22;
+
+  --border-subtle: #1c242c;
+  --border-default: #26313b;
+  --border-strong: #374756;
+
+  --text-primary: #edf2f6;
+  --text-secondary: #98a6b3;
+  --text-muted: #687684;
+
+  --accent: #38bdf8;
+  --accent-hover: #7dd3fc;
+  --accent-soft: rgba(56, 189, 248, 0.12);
+
+  /* Estados de prospección */
+  --status-todo: #94a3b8;
+  --status-todo-bg: rgba(148, 163, 184, 0.12);
+  --status-contacted: #60a5fa;
+  --status-contacted-bg: rgba(96, 165, 250, 0.12);
+  --status-replied: #22d3ee;
+  --status-replied-bg: rgba(34, 211, 238, 0.12);
+  --status-demo: #fbbf24;
+  --status-demo-bg: rgba(251, 191, 36, 0.12);
+  --status-proposal: #fb923c;
+  --status-proposal-bg: rgba(251, 146, 60, 0.13);
+  --status-client: #34d399;
+  --status-client-bg: rgba(52, 211, 153, 0.12);
+  --status-lost: #f87171;
+  --status-lost-bg: rgba(248, 113, 113, 0.11);
+
+  --danger: #f87171;
+  --danger-bg: rgba(248, 113, 113, 0.12);
+  --warning: #fbbf24;
+  --warning-bg: rgba(251, 191, 36, 0.11);
+
+  --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+    color: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Scrollbar sutil en tema oscuro */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-canvas);
+}
+::-webkit-scrollbar-thumb {
+  background: #232d36;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #33414e;
+}

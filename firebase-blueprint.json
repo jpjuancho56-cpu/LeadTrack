@@ -1,0 +1,125 @@
+{
+  "entities": {
+    "Prospect": {
+      "title": "Prospect",
+      "description": "Potencial cliente en el sistema de prospección comercial.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID del usuario dueño del prospecto."
+        },
+        "businessName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Nombre del negocio o emprendimiento."
+        },
+        "contactName": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Nombre de la persona de contacto."
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Localidad, barrio o ciudad del negocio."
+        },
+        "channel": {
+          "type": "string",
+          "enum": ["WhatsApp", "Instagram", "Email"],
+          "description": "Canal principal de contacto."
+        },
+        "channelHandle": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Número de WhatsApp (ej. 59899123456), usuario de Instagram (@negocio) o correo electrónico."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "Por contactar",
+            "Contactado",
+            "Respondió",
+            "Demo enviada",
+            "Propuesta enviada",
+            "Cliente",
+            "No interesado"
+          ],
+          "description": "Estado actual en el embudo de ventas."
+        },
+        "demoUrl": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Enlace directo a la demo preparada (ej. Vercel)."
+        },
+        "currentWebUrl": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Sitio web actual del negocio, si existe."
+        },
+        "estimatedValue": {
+          "type": "number",
+          "description": "Valor estimado del proyecto en USD (>= 0)."
+        },
+        "lostReason": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Motivo de descarte cuando el estado es No interesado."
+        },
+        "lastContactAt": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^(\\d{4}-\\d{2}-\\d{2})?$",
+          "description": "Fecha del último contacto en formato YYYY-MM-DD."
+        },
+        "nextFollowUpAt": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^(\\d{4}-\\d{2}-\\d{2})?$",
+          "description": "Fecha programada para el próximo seguimiento en formato YYYY-MM-DD."
+        },
+        "closedAt": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^(\\d{4}-\\d{2}-\\d{2})?$",
+          "description": "Fecha en que se cerró como Cliente en formato YYYY-MM-DD."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1500,
+          "description": "Notas rápidas sobre respuestas, intereses o próximos pasos."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp de creación del servidor."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp de última actualización del servidor."
+        }
+      },
+      "required": [
+        "ownerId",
+        "businessName",
+        "channel",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/prospects/{prospectId}": {
+      "schema": {
+        "$ref": "#/entities/Prospect"
+      },
+      "description": "Colección de prospectos comerciales aislados por ownerId."
+    }
+  }
+}

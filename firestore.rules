@@ -1,0 +1,163 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDateString(val) {
+      return val is string && val.size() <= 10 && val.matches('^(\\d{4}-\\d{2}-\\d{2})?$');
+    }
+
+    function isValidChannel(val) {
+      return val in ['WhatsApp', 'Instagram', 'Email'];
+    }
+
+    function isValidStatus(val) {
+      return val in [
+        'Por contactar',
+        'Contactado',
+        'Respondió',
+        'Demo enviada',
+        'Propuesta enviada',
+        'Cliente',
+        'No interesado'
+      ];
+    }
+
+    function isValidOptionalUrl(val, maxLen) {
+      return val is string && val.size() <= maxLen && (val == '' || val.matches('^https?://.+'));
+    }
+
+    // Validation Blueprint synced verbatim with firebase-blueprint.json
+    function isValidProspect(data) {
+      let allowedKeys = [
+        'ownerId',
+        'businessName',
+        'contactName',
+        'location',
+        'channel',
+        'channelHandle',
+        'status',
+        'demoUrl',
+        'currentWebUrl',
+        'estimatedValue',
+        'lostReason',
+        'lastContactAt',
+        'nextFollowUpAt',
+        'closedAt',
+        'notes',
+        'createdAt',
+        'updatedAt'
+      ];
+      let requiredKeys = [
+        'ownerId',
+        'businessName',
+        'channel',
+        'status',
+        'createdAt',
+        'updatedAt'
+      ];
+
+      return data.keys().hasAll(requiredKeys) &&
+        data.keys().hasOnly(allowedKeys) &&
+        data.ownerId is string &&
+        data.ownerId == request.auth.uid &&
+        data.ownerId.size() >= 1 &&
+        data.ownerId.size() <= 128 &&
+        data.ownerId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.businessName is string &&
+        data.businessName.size() >= 1 &&
+        data.businessName.size() <= 120 &&
+        (!('contactName' in data) || (data.contactName is string && data.contactName.size() <= 100)) &&
+        (!('location' in data) || (data.location is string && data.location.size() <= 100)) &&
+        data.channel is string &&
+        isValidChannel(data.channel) &&
+        (!('channelHandle' in data) || (data.channelHandle is string && data.channelHandle.size() <= 160)) &&
+        data.status is string &&
+        isValidStatus(data.status) &&
+        (!('demoUrl' in data) || isValidOptionalUrl(data.demoUrl, 300)) &&
+        (!('currentWebUrl' in data) || isValidOptionalUrl(data.currentWebUrl, 300)) &&
+        (!('estimatedValue' in data) || (data.estimatedValue is number && data.estimatedValue >= 0 && data.estimatedValue <= 10000000)) &&
+        (!('lostReason' in data) || (data.lostReason is string && data.lostReason.size() <= 120)) &&
+        (!('lastContactAt' in data) || isValidDateString(data.lastContactAt)) &&
+        (!('nextFollowUpAt' in data) || isValidDateString(data.nextFollowUpAt)) &&
+        (!('closedAt' in data) || isValidDateString(data.closedAt)) &&
+        (!('notes' in data) || (data.notes is string && data.notes.size() <= 1500)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    match /prospects/{prospectId} {
+      allow get: if isSignedIn() &&
+        isValidId(prospectId) &&
+        existing().ownerId == request.auth.uid;
+
+      allow list: if isSignedIn() &&
+        existing().ownerId == request.auth.uid;
+
+      allow create: if isSignedIn() &&
+        isVerified() &&
+        isValidId(prospectId) &&
+        isValidProspect(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isSignedIn() &&
+        isVerified() &&
+        isValidId(prospectId) &&
+        isValidProspect(incoming()) &&
+        existing().ownerId == request.auth.uid &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'closedAt', 'lostReason', 'lastContactAt', 'nextFollowUpAt', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['lastContactAt', 'nextFollowUpAt', 'notes', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'businessName',
+            'contactName',
+            'location',
+            'channel',
+            'channelHandle',
+            'status',
+            'demoUrl',
+            'currentWebUrl',
+            'estimatedValue',
+            'lostReason',
+            'lastContactAt',
+            'nextFollowUpAt',
+            'closedAt',
+            'notes',
+            'updatedAt'
+          ])
+        );
+
+      allow delete: if isSignedIn() &&
+        isVerified() &&
+        isValidId(prospectId) &&
+        existing().ownerId == request.auth.uid;
+    }
+  }
+}
