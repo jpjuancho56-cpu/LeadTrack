@@ -9,6 +9,8 @@ import {
 } from "lucide-react";
 import {
   CHANNELS,
+  INDUSTRY,
+  ProspectIndustry,
   STATUSES,
   type ProspectChannel,
   type ProspectStatus,
@@ -27,6 +29,8 @@ interface FilterBarProps {
   onOnlyPendingChange: (val: boolean) => void;
   alertDays: number;
   onAlertDaysChange: (days: number) => void;
+  industryFilter: ProspectIndustry | "all";
+  onIndustryFilterChange: (val: ProspectIndustry | "all") => void;
   viewMode: ViewMode;
   onViewModeChange: (mode: ViewMode) => void;
   onExportCsv: () => void;
@@ -46,6 +50,8 @@ export function FilterBar({
   onOnlyPendingChange,
   alertDays,
   onAlertDaysChange,
+  industryFilter,
+  onIndustryFilterChange,
   viewMode,
   onViewModeChange,
   onExportCsv,
@@ -132,6 +138,22 @@ export function FilterBar({
           <option value={5}>Alerta: 5d</option>
           <option value={7}>Alerta: 7d</option>
           <option value={14}>Alerta: 14d</option>
+        </select>
+
+        <select
+          className={styles.select}
+          value={industryFilter}
+          onChange={(e) =>
+            onIndustryFilterChange(e.target.value as ProspectIndustry | "all")
+          }
+          aria-label="Filtrar por sector"
+        >
+          <option value="all">Todas los sectores</option>
+          {INDUSTRY.map((ind) => (
+            <option key={ind} value={ind}>
+              {ind}
+            </option>
+          ))}
         </select>
 
         <div

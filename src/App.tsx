@@ -75,6 +75,9 @@ export default function App() {
   const [channelFilter, setChannelFilter] = useState<ProspectChannel | "all">(
     "all",
   );
+  const [industryFilter, setIndustryFilter] = useState<
+    ProspectIndustry | "all"
+  >("all");
   const [onlyPending, setOnlyPending] = useState(false);
   const [alertDays, setAlertDays] = useState<number>(readStoredAlertDays);
   const [viewMode, setViewMode] = useState<ViewMode>(readStoredView);
@@ -177,6 +180,8 @@ export default function App() {
     return prospects.filter((p) => {
       if (statusFilter !== "all" && p.status !== statusFilter) return false;
       if (channelFilter !== "all" && p.channel !== channelFilter) return false;
+      if (industryFilter !== "all" && p.industry !== industryFilter)
+        return false;
       if (onlyPending && !getFollowUpInfo(p, alertDays).needsAction)
         return false;
       if (q) {
@@ -186,7 +191,16 @@ export default function App() {
       }
       return true;
     });
-  }, [prospects, search, statusFilter, channelFilter, onlyPending, alertDays]);
+  }, [
+    prospects,
+    search,
+    statusFilter,
+    channelFilter,
+    ,
+    industryFilter,
+    onlyPending,
+    alertDays,
+  ]);
 
   const hasActiveFilters =
     search.trim().length > 0 ||
@@ -380,6 +394,8 @@ export default function App() {
           onOnlyPendingChange={setOnlyPending}
           alertDays={alertDays}
           onAlertDaysChange={setAlertDays}
+          industryFilter={industryFilter}
+          onIndustryFilterChange={setIndustryFilter}
           viewMode={viewMode}
           onViewModeChange={setViewMode}
           onExportCsv={handleExportCsv}
