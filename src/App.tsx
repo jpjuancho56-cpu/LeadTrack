@@ -1,14 +1,19 @@
-import { useEffect, useMemo, useState } from 'react';
-import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
-import { LogOut, Plus } from 'lucide-react';
-import { AuthGate } from './components/AuthGate';
-import { FilterBar } from './components/FilterBar';
-import { FunnelAnalyticsView } from './components/FunnelAnalyticsView';
-import { MetricsBar } from './components/MetricsBar';
-import { ProspectDrawer } from './components/ProspectDrawer';
-import { ProspectKanbanView } from './components/ProspectKanbanView';
-import { ProspectListView } from './components/ProspectListView';
-import { auth, googleProvider, testConnection } from './lib/firebase';
+import { useEffect, useMemo, useState } from "react";
+import {
+  onAuthStateChanged,
+  signInWithPopup,
+  signOut,
+  type User,
+} from "firebase/auth";
+import { LogOut, Plus } from "lucide-react";
+import { AuthGate } from "./components/AuthGate";
+import { FilterBar } from "./components/FilterBar";
+import { FunnelAnalyticsView } from "./components/FunnelAnalyticsView";
+import { MetricsBar } from "./components/MetricsBar";
+import { ProspectDrawer } from "./components/ProspectDrawer";
+import { ProspectKanbanView } from "./components/ProspectKanbanView";
+import { ProspectListView } from "./components/ProspectListView";
+import { auth, googleProvider, testConnection } from "./lib/firebase";
 import {
   createProspect,
   deleteProspect,
@@ -17,29 +22,30 @@ import {
   subscribeProspects,
   updateProspectFull,
   updateProspectStatus,
-} from './lib/prospectsService';
+} from "./lib/prospectsService";
 import {
   exportProspectsToCsv,
   getFollowUpInfo,
+  ProspectIndustry,
   type Prospect,
   type ProspectChannel,
   type ProspectDraft,
   type ProspectStatus,
   type ViewMode,
-} from './types/prospect';
-import styles from './App.module.css';
+} from "./types/prospect";
+import styles from "./App.module.css";
 
-const PREF_VIEW_KEY = 'prospeccion_view_mode';
-const PREF_ALERT_KEY = 'prospeccion_alert_days';
+const PREF_VIEW_KEY = "prospeccion_view_mode";
+const PREF_ALERT_KEY = "prospeccion_alert_days";
 
 function readStoredView(): ViewMode {
   try {
     const val = localStorage.getItem(PREF_VIEW_KEY);
-    if (val === 'lista' || val === 'kanban' || val === 'embudo') return val;
+    if (val === "lista" || val === "kanban" || val === "embudo") return val;
   } catch {
     // ignore storage errors
   }
-  return 'lista';
+  return "lista";
 }
 
 function readStoredAlertDays(): number {
@@ -62,15 +68,21 @@ export default function App() {
   const [dataLoading, setDataLoading] = useState(true);
   const [dataError, setDataError] = useState<Error | null>(null);
 
-  const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState<ProspectStatus | 'all'>('all');
-  const [channelFilter, setChannelFilter] = useState<ProspectChannel | 'all'>('all');
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState<ProspectStatus | "all">(
+    "all",
+  );
+  const [channelFilter, setChannelFilter] = useState<ProspectChannel | "all">(
+    "all",
+  );
   const [onlyPending, setOnlyPending] = useState(false);
   const [alertDays, setAlertDays] = useState<number>(readStoredAlertDays);
   const [viewMode, setViewMode] = useState<ViewMode>(readStoredView);
 
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [selectedProspect, setSelectedProspect] = useState<Prospect | null>(null);
+  const [selectedProspect, setSelectedProspect] = useState<Prospect | null>(
+    null,
+  );
   const [seeding, setSeeding] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -105,7 +117,7 @@ export default function App() {
       (err) => {
         setDataLoading(false);
         setDataError(err);
-      }
+      },
     );
     return unsub;
   }, [authReady, uid]);
@@ -140,11 +152,16 @@ export default function App() {
     try {
       await signInWithPopup(auth, googleProvider);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'No se pudo iniciar sesión.';
-      if (msg.includes('popup-closed-by-user')) {
-        setAuthError('Se cerró la ventana de acceso antes de completar el ingreso.');
+      const msg =
+        err instanceof Error ? err.message : "No se pudo iniciar sesión.";
+      if (msg.includes("popup-closed-by-user")) {
+        setAuthError(
+          "Se cerró la ventana de acceso antes de completar el ingreso.",
+        );
       } else {
-        setAuthError('No se pudo iniciar sesión con Google. Intentá nuevamente.');
+        setAuthError(
+          "No se pudo iniciar sesión con Google. Intentá nuevamente.",
+        );
       }
     } finally {
       setAuthLoading(false);
@@ -158,11 +175,13 @@ export default function App() {
   const filteredProspects = useMemo(() => {
     const q = search.trim().toLowerCase();
     return prospects.filter((p) => {
-      if (statusFilter !== 'all' && p.status !== statusFilter) return false;
-      if (channelFilter !== 'all' && p.channel !== channelFilter) return false;
-      if (onlyPending && !getFollowUpInfo(p, alertDays).needsAction) return false;
+      if (statusFilter !== "all" && p.status !== statusFilter) return false;
+      if (channelFilter !== "all" && p.channel !== channelFilter) return false;
+      if (onlyPending && !getFollowUpInfo(p, alertDays).needsAction)
+        return false;
       if (q) {
-        const hay = `${p.businessName} ${p.location} ${p.contactName} ${p.channelHandle} ${p.notes}`.toLowerCase();
+        const hay =
+          `${p.businessName} ${p.location} ${p.contactName} ${p.channelHandle} ${p.notes}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -171,14 +190,14 @@ export default function App() {
 
   const hasActiveFilters =
     search.trim().length > 0 ||
-    statusFilter !== 'all' ||
-    channelFilter !== 'all' ||
+    statusFilter !== "all" ||
+    channelFilter !== "all" ||
     onlyPending;
 
   const handleResetFilters = () => {
-    setSearch('');
-    setStatusFilter('all');
-    setChannelFilter('all');
+    setSearch("");
+    setStatusFilter("all");
+    setChannelFilter("all");
     setOnlyPending(false);
   };
 
@@ -195,18 +214,21 @@ export default function App() {
   const handleSave = async (draft: ProspectDraft, existingId?: string) => {
     if (existingId) {
       await updateProspectFull(existingId, draft);
-      showToast('Prospecto actualizado');
+      showToast("Prospecto actualizado");
     } else {
       await createProspect(draft);
-      showToast('Prospecto agregado');
+      showToast("Prospecto agregado");
     }
   };
 
-  const handleStatusChange = async (prospect: Prospect, status: ProspectStatus) => {
+  const handleStatusChange = async (
+    prospect: Prospect,
+    status: ProspectStatus,
+  ) => {
     try {
       await updateProspectStatus(prospect, status);
       showToast(`${prospect.businessName} → ${status}`);
-      if (status === 'No interesado' && !prospect.lostReason) {
+      if (status === "No interesado" && !prospect.lostReason) {
         setSelectedProspect({ ...prospect, status });
         setDrawerOpen(true);
       }
@@ -218,7 +240,7 @@ export default function App() {
   const handleLogContactToday = async (prospect: Prospect) => {
     try {
       await logContactToday(prospect, 3);
-      showToast('Contacto registrado hoy (+3 días)');
+      showToast("Contacto registrado hoy (+3 días)");
     } catch (err) {
       setDataError(err instanceof Error ? err : new Error(String(err)));
     }
@@ -226,14 +248,14 @@ export default function App() {
 
   const handleDelete = async (id: string) => {
     await deleteProspect(id);
-    showToast('Prospecto eliminado');
+    showToast("Prospecto eliminado");
   };
 
   const handleSeedSamples = async () => {
     setSeeding(true);
     try {
       await seedSampleProspects();
-      showToast('Se cargaron 7 prospectos de ejemplo');
+      showToast("Se cargaron 7 prospectos de ejemplo");
     } catch (err) {
       setDataError(err instanceof Error ? err : new Error(String(err)));
     } finally {
@@ -248,18 +270,28 @@ export default function App() {
     showToast(`Exportados ${target.length} prospectos a CSV`);
   };
 
-  const handleMetricFilter = (status: ProspectStatus | 'all') => {
+  const handleMetricFilter = (status: ProspectStatus | "all") => {
     setStatusFilter(status);
     setOnlyPending(false);
-    if (viewMode === 'embudo') setViewMode('lista');
+    if (viewMode === "embudo") setViewMode("lista");
   };
 
   if (!authReady) {
-    return <div className={styles.bootScreen}>Cargando sistema de prospección...</div>;
+    return (
+      <div className={styles.bootScreen}>
+        Cargando sistema de prospección...
+      </div>
+    );
   }
 
   if (!user) {
-    return <AuthGate onSignIn={handleSignIn} loading={authLoading} error={authError} />;
+    return (
+      <AuthGate
+        onSignIn={handleSignIn}
+        loading={authLoading}
+        error={authError}
+      />
+    );
   }
 
   return (
@@ -271,29 +303,33 @@ export default function App() {
           <nav className={styles.nav} aria-label="Vistas principales">
             <button
               type="button"
-              className={`${styles.navLink} ${viewMode === 'lista' ? styles.navLinkActive : ''}`}
-              onClick={() => setViewMode('lista')}
+              className={`${styles.navLink} ${viewMode === "lista" ? styles.navLinkActive : ""}`}
+              onClick={() => setViewMode("lista")}
             >
               Planilla
             </button>
             <button
               type="button"
-              className={`${styles.navLink} ${viewMode === 'kanban' ? styles.navLinkActive : ''}`}
-              onClick={() => setViewMode('kanban')}
+              className={`${styles.navLink} ${viewMode === "kanban" ? styles.navLinkActive : ""}`}
+              onClick={() => setViewMode("kanban")}
             >
               Kanban
             </button>
             <button
               type="button"
-              className={`${styles.navLink} ${viewMode === 'embudo' ? styles.navLinkActive : ''}`}
-              onClick={() => setViewMode('embudo')}
+              className={`${styles.navLink} ${viewMode === "embudo" ? styles.navLinkActive : ""}`}
+              onClick={() => setViewMode("embudo")}
             >
               Embudo
             </button>
           </nav>
 
           <div className={styles.headerRight}>
-            <button type="button" className={styles.addPrimary} onClick={handleOpenNew}>
+            <button
+              type="button"
+              className={styles.addPrimary}
+              onClick={handleOpenNew}
+            >
               <Plus size={15} aria-hidden="true" />
               Agregar
             </button>
@@ -301,7 +337,7 @@ export default function App() {
               type="button"
               className={styles.signOutBtn}
               onClick={handleSignOut}
-              title={`Cerrar sesión (${user.email ?? ''})`}
+              title={`Cerrar sesión (${user.email ?? ""})`}
               aria-label="Cerrar sesión"
             >
               <LogOut size={14} aria-hidden="true" />
@@ -315,7 +351,8 @@ export default function App() {
           <div>
             <h1 className={styles.heading}>CRM comercial de prospección</h1>
             <p className={styles.subheading}>
-              Medí cada contacto, controlá seguimientos y detectá en qué etapa se frenan las ventas.
+              Medí cada contacto, controlá seguimientos y detectá en qué etapa
+              se frenan las ventas.
             </p>
           </div>
           {user.email && <span className={styles.userEmail}>{user.email}</span>}
@@ -328,7 +365,7 @@ export default function App() {
           onFilterByStatus={handleMetricFilter}
           onTogglePendingOnly={() => {
             setOnlyPending((prev) => !prev);
-            if (viewMode === 'embudo') setViewMode('lista');
+            if (viewMode === "embudo") setViewMode("lista");
           }}
         />
 
@@ -357,7 +394,7 @@ export default function App() {
             <div className={styles.skeletonRow} />
             <div className={styles.skeletonRow} />
           </div>
-        ) : viewMode === 'lista' ? (
+        ) : viewMode === "lista" ? (
           <ProspectListView
             prospects={filteredProspects}
             totalCount={prospects.length}
@@ -370,7 +407,7 @@ export default function App() {
             seeding={seeding}
             hasActiveFilters={hasActiveFilters}
           />
-        ) : viewMode === 'kanban' ? (
+        ) : viewMode === "kanban" ? (
           <ProspectKanbanView
             prospects={filteredProspects}
             alertDays={alertDays}
