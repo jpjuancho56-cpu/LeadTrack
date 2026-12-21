@@ -1,20 +1,28 @@
-import { BarChart3, Clock, Download, Kanban, List, Search, X } from 'lucide-react';
+import {
+  BarChart3,
+  Clock,
+  Download,
+  Kanban,
+  List,
+  Search,
+  X,
+} from "lucide-react";
 import {
   CHANNELS,
   STATUSES,
   type ProspectChannel,
   type ProspectStatus,
   type ViewMode,
-} from '../types/prospect';
-import styles from './FilterBar.module.css';
+} from "../types/prospect";
+import styles from "./FilterBar.module.css";
 
 interface FilterBarProps {
   search: string;
   onSearchChange: (val: string) => void;
-  statusFilter: ProspectStatus | 'all';
-  onStatusFilterChange: (val: ProspectStatus | 'all') => void;
-  channelFilter: ProspectChannel | 'all';
-  onChannelFilterChange: (val: ProspectChannel | 'all') => void;
+  statusFilter: ProspectStatus | "all";
+  onStatusFilterChange: (val: ProspectStatus | "all") => void;
+  channelFilter: ProspectChannel | "all";
+  onChannelFilterChange: (val: ProspectChannel | "all") => void;
   onlyPending: boolean;
   onOnlyPendingChange: (val: boolean) => void;
   alertDays: number;
@@ -61,7 +69,7 @@ export function FilterBar({
           <button
             type="button"
             className={styles.clearSearch}
-            onClick={() => onSearchChange('')}
+            onClick={() => onSearchChange("")}
             aria-label="Limpiar búsqueda"
           >
             <X size={14} />
@@ -73,7 +81,9 @@ export function FilterBar({
         <select
           className={styles.select}
           value={statusFilter}
-          onChange={(e) => onStatusFilterChange(e.target.value as ProspectStatus | 'all')}
+          onChange={(e) =>
+            onStatusFilterChange(e.target.value as ProspectStatus | "all")
+          }
           aria-label="Filtrar por estado"
         >
           <option value="all">Todos los estados</option>
@@ -87,7 +97,9 @@ export function FilterBar({
         <select
           className={styles.select}
           value={channelFilter}
-          onChange={(e) => onChannelFilterChange(e.target.value as ProspectChannel | 'all')}
+          onChange={(e) =>
+            onChannelFilterChange(e.target.value as ProspectChannel | "all")
+          }
           aria-label="Filtrar por canal"
         >
           <option value="all">Todos los canales</option>
@@ -100,7 +112,7 @@ export function FilterBar({
 
         <button
           type="button"
-          className={`${styles.toggleBtn} ${onlyPending ? styles.toggleBtnActive : ''}`}
+          className={`${styles.toggleBtn} ${onlyPending ? styles.toggleBtnActive : ""}`}
           onClick={() => onOnlyPendingChange(!onlyPending)}
           aria-pressed={onlyPending}
           title={`Mostrar prospectos con seguimiento vencido o más de ${alertDays} días sin contacto`}
@@ -122,13 +134,17 @@ export function FilterBar({
           <option value={14}>Alerta: 14d</option>
         </select>
 
-        <div className={styles.segmented} role="tablist" aria-label="Cambiar vista">
+        <div
+          className={styles.segmented}
+          role="tablist"
+          aria-label="Cambiar vista"
+        >
           <button
             type="button"
             role="tab"
-            aria-selected={viewMode === 'lista'}
-            className={`${styles.segBtn} ${viewMode === 'lista' ? styles.segBtnActive : ''}`}
-            onClick={() => onViewModeChange('lista')}
+            aria-selected={viewMode === "lista"}
+            className={`${styles.segBtn} ${viewMode === "lista" ? styles.segBtnActive : ""}`}
+            onClick={() => onViewModeChange("lista")}
           >
             <List size={14} aria-hidden="true" />
             Lista
@@ -136,9 +152,9 @@ export function FilterBar({
           <button
             type="button"
             role="tab"
-            aria-selected={viewMode === 'kanban'}
-            className={`${styles.segBtn} ${viewMode === 'kanban' ? styles.segBtnActive : ''}`}
-            onClick={() => onViewModeChange('kanban')}
+            aria-selected={viewMode === "kanban"}
+            className={`${styles.segBtn} ${viewMode === "kanban" ? styles.segBtnActive : ""}`}
+            onClick={() => onViewModeChange("kanban")}
           >
             <Kanban size={14} aria-hidden="true" />
             Kanban
@@ -146,9 +162,9 @@ export function FilterBar({
           <button
             type="button"
             role="tab"
-            aria-selected={viewMode === 'embudo'}
-            className={`${styles.segBtn} ${viewMode === 'embudo' ? styles.segBtnActive : ''}`}
-            onClick={() => onViewModeChange('embudo')}
+            aria-selected={viewMode === "embudo"}
+            className={`${styles.segBtn} ${viewMode === "embudo" ? styles.segBtnActive : ""}`}
+            onClick={() => onViewModeChange("embudo")}
           >
             <BarChart3 size={14} aria-hidden="true" />
             Embudo
@@ -167,7 +183,11 @@ export function FilterBar({
         </button>
 
         {hasActiveFilters && (
-          <button type="button" className={styles.resetBtn} onClick={onResetFilters}>
+          <button
+            type="button"
+            className={styles.resetBtn}
+            onClick={onResetFilters}
+          >
             Limpiar
           </button>
         )}
